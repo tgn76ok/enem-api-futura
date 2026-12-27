@@ -1,6 +1,9 @@
 import { NextResponse } from 'next/server';
 import { VALID_SUBCATEGORIES } from '@/lib/zod/schemas/questions';
 
+// No Next 15 rotas GET deixaram de ser estáticas por padrão.
+export const dynamic = 'force-static';
+
 /**
  * Formata um slug para um nome amigável (ex: "geometria-plana" -> "Geometria Plana")
  */

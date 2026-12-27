@@ -12,17 +12,19 @@ const rateLimiter = new RateLimiter();
 
 export async function GET(
     request: NextRequest,
-    { params }: { params: { year: string } },
+    { params }: { params: Promise<{ year: string }> },
 ) {
+    const { year } = await params;
+
     try {
         const { rateLimitHeaders } = rateLimiter.check(request);
         await logger(request);
 
-        const exam = await getExamDetails(params.year);
+        const exam = await getExamDetails(year);
         if (!exam) {
             throw new EnemApiError({
                 code: 'not_found',
-                message: `No exam found for year ${params.year}`,
+                message: `No exam found for year ${year}`,
             });
         }
 
@@ -34,7 +36,7 @@ export async function GET(
 
         const allDetails = await Promise.all(
             languageFiltered.map(q =>
-                getQuestionDetails({ year: params.year, index: q.index, language: defaultLanguage }),
+                getQuestionDetails({ year, index: q.index, language: defaultLanguage }),
             ),
         );
 
@@ -56,7 +58,7 @@ export async function GET(
 
         return NextResponse.json(
             GetSubcategoriesResponseSchema.parse({
-                year: Number(params.year),
+                year: Number(year),
                 subcategories,
             }),
             { headers: rateLimitHeaders },

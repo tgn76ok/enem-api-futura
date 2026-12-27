@@ -4,6 +4,9 @@ import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { VALID_SUBCATEGORIES } from "@/lib/zod/schemas/questions";
 
+// No Next 15 rotas GET deixaram de ser estáticas por padrão.
+export const dynamic = "force-static";
+
 /**
  * `GET /v1/subcategories/stats`
  *
